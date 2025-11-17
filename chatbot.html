@@ -10,18 +10,96 @@
 
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
-
+    <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <style>
+        .chat-input-container {
+            margin-bottom: 20px;
+
+            display: flex;
+        }
+
+        .chat-input {
+            padding: 12px 18px;
+            border: 1px solid;
+            border-radius: 8px;
+            font-size: 14px;
+            max-width: 600px;
+
+            flex-grow: 1;
+        }
+
+        .button-send {
+            margin-left: 10px;
+            padding: 12px 18px;
+            background-color: #37813a;
+            font-size: 14px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+
+        }
+    </style>
+
     <script type="text/babel">
-        function ChatInput() {
+        function ChatInput({ chatMessages, setChatMessages }) {
+            const [inputText, setInputText] = React.useState("");
+
+            function saveInputText(event) {
+                setInputText(event.target.value);
+            }
+
+            function sendMessage() {
+                const newChatMessage = [
+                    ...chatMessages,
+                    {
+                        message: inputText,
+                        sender: "user"
+                    }
+                ]
+
+                // Cara lainnya:
+                // setChatMessages([
+                //     ...chatMessages,
+                //     {
+                //         message: inputText,
+                //         sender: "user"
+                //     }
+                // ]);
+                //const response = Chatbot.getResponse(inputText);
+                // setChatMessages(prevMessages => [
+                //     ...prevMessages,
+                //     {
+                //         message: response,
+                //         sender: "robot"
+                //     }
+                // ]);
+
+                setChatMessages(newChatMessage);
+                const response = Chatbot.getResponse(inputText);
+
+                setChatMessages([
+                    ...newChatMessage,
+                    {
+                        message: response,
+                        sender: "robot"
+                    }
+                ]);
+                setInputText("");
+            }
+
             return (
-                <>
+                <div className="chat-input-container">
                     <input
                         size="30"
                         placeholder="Type your message..."
+                        onChange={saveInputText}
+                        value={inputText}
+                        className="chat-input"
                     />
-                    <button>Send</button>
-                </>
+                    <button onClick={sendMessage} className="button-send">Send</button>
+                </div>
             );
         }
 
@@ -61,29 +139,9 @@
         //         <ChatMessage message="hello user" sender="robot" />
         //     </>
         // );
-        function RenderChatMessages() {
-            const tanggal = new Date();
-            const now = tanggal.toDateString();
-            const [chatMessages, setChatMessages] = React.useState([
-                { message: "hello chatbot", sender: "user" },
-                { message: "hello user", sender: "robot" },
-                { message: "can i get today's date?", sender: "user" },
-                { message: now, sender: "robot" },
-            ]);
-            //const chatMessages = array[0]; // state variable
-            //const setChatMessages = array[1]; // state updater function
-
-            // const [chatMessages, setChatMessages] = array;// Destructuring assignment (shortcut)
-
-            function sendMessage() {
-                setChatMessages([...chatMessages, { message: "New message", sender: "user" }]); // Correct ✅
-                console.log(chatMessages);
-            }
-
+        function RenderChatMessages({ chatMessages }) {
             return (
                 <>
-                    <button onClick={sendMessage}>Send Message</button>
-
                     {chatMessages.map((chat, index) => (
                         <ChatMessage
                             key={index}
@@ -97,10 +155,27 @@
         }
 
         function App() {
+            const tanggal = new Date();
+            const now = tanggal.toDateString();
+            const [chatMessages, setChatMessages] = React.useState([
+                { message: "hello chatbot", sender: "user" },
+                { message: "hello user", sender: "robot" },
+                { message: "can i get today's date?", sender: "user" },
+                { message: now, sender: "robot" },
+            ]);
+            //const chatMessages = array[0]; // state variable
+            //const setChatMessages = array[1]; // state updater function
+
+            // const [chatMessages, setChatMessages] = array;// Destructuring assignment (shortcut)
             return (
                 <>
-                    <ChatInput />
-                    <RenderChatMessages />
+                    <ChatInput
+                        chatMessages={chatMessages}
+                        setChatMessages={setChatMessages}
+                    />
+                    <RenderChatMessages
+                        chatMessages={chatMessages}
+                    />
 
                 </>
             );
